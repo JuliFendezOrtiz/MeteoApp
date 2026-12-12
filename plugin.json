@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aemet-meteo-local",
+  "version": "0.1.0",
+  "description": "Consulta datos meteorológicos de estaciones AEMET y compara periodos con años anteriores y medias históricas disponibles.",
+  "author": { "name": "Local project" },
+  "keywords": ["AEMET", "meteorología", "climatología", "España"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Meteorología AEMET Local",
+        "shortDescription": "Datos y comparativas AEMET",
+        "longDescription": "Consulta observaciones recientes e históricas por estación AEMET y compara periodos con el año anterior y con años previos.",
+        "developerName": "Local project",
+        "category": "Data & Analytics",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": "Consulta y compara datos meteorológicos de estaciones AEMET."
+      }
+    }
+  }
+}

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Explorador local de los históricos climatológicos mensuales de cinco estaciones AEMET.">
+  <title>Clima en el tiempo · Históricos AEMET</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Clima en el tiempo, inicio">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>clima<span class="brand-dot">.</span></strong><small>archivo histórico</small></span>
+      </a>
+      <nav class="top-nav" aria-label="Navegación principal">
+        <a href="#explorar">Explorar</a>
+        <a href="#registros">Registros</a>
+        <a href="#asistente">Asistente</a>
+      </nav>
+      <div class="local-badge"><span class="status-dot"></span> Solo base local</div>
+    </header>
+
+    <main id="inicio">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> CINCO ESTACIONES · DATOS MENSUALES</p>
+          <h1>El clima,<br><em>con perspectiva.</em></h1>
+          <p class="hero-intro">Explora temperaturas, precipitaciones y extremos registrados a lo largo del tiempo. Filtra por estación y periodo; cada respuesta sale de este archivo local.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="sun-disc"></div><div class="hero-wave wave-one"></div><div class="hero-wave wave-two"></div>
+          <span class="art-label label-top">Tª MEDIA</span><span class="art-label label-bottom">1975 — 2026</span>
+        </div>
+      </section>
+
+      <section class="filter-bar" aria-label="Filtros del histórico">
+        <div class="filter-heading"><span class="filter-icon" aria-hidden="true">⌕</span><div><strong>Explorar datos</strong><small id="filter-summary">Todas las estaciones · 1975–2026</small></div></div>
+        <label class="filter-field"><span>Estación</span><select id="station-filter"><option value="all">Todas las estaciones</option></select></label>
+        <label class="filter-field year-field"><span>Desde</span><input id="year-from" type="number" min="1975" max="2026" value="1975" inputmode="numeric"></label>
+        <label class="filter-field year-field"><span>Hasta</span><input id="year-to" type="number" min="1975" max="2026" value="2026" inputmode="numeric"></label>
+        <button id="apply-filters" class="button button-primary" type="button">Aplicar filtros <span aria-hidden="true">↗</span></button>
+        <button id="reset-filters" class="button button-quiet" type="button">Restablecer</button>
+      </section>
+
+      <section class="stats-grid" aria-label="Resumen del periodo filtrado">
+        <article class="stat-card stat-temperature"><div class="stat-top"><span>Tª media</span><span class="stat-symbol" aria-hidden="true">°</span></div><strong id="stat-mean">—</strong><small>ponderada por días válidos</small></article>
+        <article class="stat-card stat-high"><div class="stat-top"><span>Máxima absoluta</span><span class="stat-symbol" aria-hidden="true">↗</span></div><strong id="stat-max">—</strong><small id="stat-max-meta">—</small></article>
+        <article class="stat-card stat-low"><div class="stat-top"><span>Mínima absoluta</span><span class="stat-symbol" aria-hidden="true">↘</span></div><strong id="stat-min">—</strong><small id="stat-min-meta">—</small></article>
+        <article class="stat-card stat-coverage"><div class="stat-top"><span>Meses en vista</span><span class="stat-symbol" aria-hidden="true">▤</span></div><strong id="stat-count">—</strong><small id="stat-count-meta">registros mensuales</small></article>
+      </section>
+
+      <section id="explorar" class="section-block">
+        <div class="section-heading">
+          <div><p class="eyebrow">VISUALIZACIÓN</p><h2>Explora los históricos</h2></div>
+          <p class="section-note">Los huecos indican que no hay un valor publicado para ese mes. No se interpolan datos.</p>
+        </div>
+
+        <article class="panel trend-panel">
+          <div class="panel-heading trend-heading">
+            <div><p id="trend-grain-label" class="panel-kicker">SERIE MENSUAL</p><h3 id="trend-title">Temperatura media</h3></div>
+            <div class="trend-controls">
+              <label class="select-compact"><span class="sr-only">Agrupar gráfico por mes o año</span><select id="aggregation-filter"><option value="month">Por mes</option><option value="year">Por año</option></select></label>
+              <label class="select-compact"><span class="sr-only">Variable del gráfico</span><select id="metric-filter">
+                <option value="tmean">Tª media</option><option value="tmaxMean">Tª máxima media</option><option value="tminMean">Tª mínima media</option><option value="tmaxAbs">Tª máxima absoluta</option><option value="tminAbs">Tª mínima absoluta</option><option value="precip">Precipitación</option>
+              </select></label>
+            </div>
+          </div>
+          <div class="chart-legend" id="trend-legend" aria-label="Estaciones del gráfico"></div>
+          <div class="chart-wrap chart-wrap-main" id="trend-chart" role="img" aria-label="Gráfico de serie mensual"></div>
+          <div class="chart-footer"><span id="trend-caption">Temperatura media mensual · °C</span><span>Selecciona una estación para enfocar su serie</span></div>
+        </article>
+
+        <div class="chart-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><p class="panel-kicker">PRECIPITACIÓN</p><h3>Acumulado por año</h3></div><span class="panel-unit">mm</span></div>
+            <div class="chart-legend" id="rain-legend" aria-label="Estaciones del gráfico"></div>
+            <div class="chart-wrap" id="rain-chart" role="img" aria-label="Gráfico de precipitación anual"></div>
+            <p class="chart-footnote">Suma de los totales mensuales disponibles; no se rellenan meses sin dato.</p>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><p class="panel-kicker">CICLO ANUAL</p><h3>Temperatura por mes</h3></div><span class="panel-unit">°C</span></div>
+            <div class="chart-legend" id="profile-legend" aria-label="Estaciones del gráfico"></div>
+            <div class="chart-wrap" id="profile-chart" role="img" aria-label="Perfil anual de temperatura media"></div>
+            <p class="chart-footnote">Media de Tª media diaria por mes calendario en el periodo elegido.</p>
+          </article>
+          <article class="panel chart-panel extremes-panel">
+            <div class="panel-heading"><div><p class="panel-kicker">RÉCORDS DEL PERIODO</p><h3>Extremos absolutos</h3></div><span class="panel-unit">°C</span></div>
+            <div class="chart-legend"><span class="legend-key"><i class="legend-dot dot-cold"></i>Mínima absoluta</span><span class="legend-key"><i class="legend-dot dot-hot"></i>Máxima absoluta</span></div>
+            <div class="chart-wrap" id="extremes-chart" role="img" aria-label="Rango de temperaturas absolutas por estación"></div>
+            <p class="chart-footnote">Cada extremo se identifica con su mes de registro; la fuente mensual no incluye el día.</p>
+          </article>
+        </div>
+
+        <div class="cycle-grid" aria-label="Evolución por mes y por estación del año">
+          <article class="panel chart-panel cycle-panel">
+            <div class="panel-heading cycle-heading"><div><p class="panel-kicker">MES EN LA HISTORIA</p><h3 id="month-evolution-title">Julio en la historia</h3></div><label class="select-compact"><span class="sr-only">Elige el mes</span><select id="month-evolution-filter"><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07" selected>Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></label></div>
+            <div class="chart-legend" id="month-evolution-legend" aria-label="Estaciones del gráfico"></div>
+            <div class="chart-wrap" id="month-evolution-chart" role="img" aria-label="Evolución histórica de la temperatura media del mes seleccionado"></div>
+            <p class="chart-footnote" id="month-evolution-caption">Tª media mensual por año y estación.</p>
+          </article>
+          <article class="panel chart-panel cycle-panel">
+            <div class="panel-heading cycle-heading"><div><p class="panel-kicker">ESTACIÓN DEL AÑO</p><h3 id="season-evolution-title">Invierno en la historia</h3></div><label class="select-compact"><span class="sr-only">Elige la estación del año</span><select id="season-evolution-filter"><option value="winter">Invierno</option><option value="spring">Primavera</option><option value="summer">Verano</option><option value="autumn">Otoño</option></select></label></div>
+            <div class="chart-legend" id="season-evolution-legend" aria-label="Estaciones del gráfico"></div>
+            <div class="chart-wrap" id="season-evolution-chart" role="img" aria-label="Evolución histórica de la temperatura media de la estación del año seleccionada"></div>
+            <p class="chart-footnote" id="season-evolution-caption">Invierno: diciembre del año anterior, enero y febrero.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="registros" class="section-block records-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">CONSULTA DETALLADA</p><h2>Registros mes a mes</h2></div>
+          <label class="table-search"><span aria-hidden="true">⌕</span><input id="table-search" type="search" placeholder="Buscar estación o mes…" aria-label="Buscar en los registros"></label>
+        </div>
+        <article class="panel table-panel">
+          <div class="table-scroll"><table>
+            <thead><tr><th>Estación</th><th>Mes</th><th>Tª máx. media</th><th>Tª mín. media</th><th>Tª media</th><th>Máx. absoluta</th><th>Mín. absoluta</th><th>Precipitación</th><th>Cobertura TM/Tm/Tmed/P</th></tr></thead>
+            <tbody id="table-body"></tbody>
+          </table></div>
+          <div class="table-bottom"><span id="table-count">—</span><div class="pagination"><button id="page-prev" class="page-button" type="button" aria-label="Página anterior">←</button><span id="page-label">1</span><button id="page-next" class="page-button" type="button" aria-label="Página siguiente">→</button></div></div>
+        </article>
+      </section>
+
+      <section id="asistente" class="section-block assistant-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">PREGUNTA A LOS DATOS</p><h2>Asistente local</h2></div>
+          <p class="section-note">Consulta la base completa de estas cinco estaciones. El chat no usa Internet ni servicios externos.</p>
+        </div>
+        <div class="assistant-layout">
+          <div class="assistant-intro panel">
+            <div class="assistant-orb" aria-hidden="true"><span>°</span></div>
+            <p class="panel-kicker">CONSULTA SIN CONEXIÓN</p>
+            <h3>Pregunta con tus palabras.</h3>
+            <p>Responde con los valores mensuales guardados aquí: temperaturas, extremos, precipitación y tendencias entre estaciones.</p>
+            <div class="privacy-line"><span class="status-dot"></span> Tus preguntas se procesan en esta página</div>
+          </div>
+          <div class="chat-panel panel">
+            <div class="chat-header"><div class="chat-avatar">°</div><div><strong>Clima · Datos</strong><small><span class="status-dot"></span> Asistente local</small></div><span class="local-only">OFFLINE</span></div>
+            <div id="chat-messages" class="chat-messages" aria-live="polite">
+              <div class="message message-bot"><span class="message-avatar">°</span><p>Hola. Puedo consultar los históricos mensuales de Madrid-Barajas, Santiago, Mérida, Granada y Murcia. ¿Qué quieres saber?</p></div>
+            </div>
+            <div class="suggestions" aria-label="Preguntas sugeridas">
+              <button type="button" class="suggestion">¿Cuál fue el mes más caluroso?</button>
+              <button type="button" class="suggestion">¿Dónde llueve más?</button>
+              <button type="button" class="suggestion">¿Cuál es la máxima absoluta?</button>
+            </div>
+            <form id="chat-form" class="chat-form">
+              <label class="sr-only" for="chat-input">Escribe una pregunta sobre los históricos</label>
+              <input id="chat-input" type="text" placeholder="Pregunta sobre los datos históricos…" autocomplete="off" required>
+              <button type="submit" aria-label="Enviar pregunta">Enviar <span aria-hidden="true">↑</span></button>
+            </form>
+            <p class="chat-disclaimer">Respuestas limitadas a esta base mensual; no consulta Internet ni completa valores ausentes.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><a class="brand footer-brand" href="#inicio"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>clima<span class="brand-dot">.</span></strong></a><span>Archivo local basado en los Markdown históricos del proyecto · AEMET OpenData</span><a href="#inicio">Volver arriba ↑</a></footer>
+  </div>
+</body>
+</html>
