@@ -1,0 +1,3 @@
+# MeteoApp
+
+Initial repository setup.
