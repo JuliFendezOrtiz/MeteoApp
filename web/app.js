@@ -42,7 +42,16 @@
   stations.forEach(station => {
     const label = document.createElement('label');
     label.className = 'station-option';
-    label.innerHTML = `<input type="checkbox" value="${esc(station.id)}" checked><span class="station-option-dot" style="background:${station.color}"></span><span>${esc(station.name)}</span>`;
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = station.id;
+    checkbox.checked = true;
+    const dot = document.createElement('span');
+    dot.className = 'station-option-dot';
+    dot.style.backgroundColor = station.color;
+    const name = document.createElement('span');
+    name.textContent = station.name;
+    label.append(checkbox, dot, name);
     stationOptions.append(label);
   });
   yearFrom.min = String(MIN_YEAR); yearFrom.max = String(MAX_YEAR); yearFrom.value = String(MIN_YEAR);
