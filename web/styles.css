@@ -134,3 +134,17 @@ body.light-theme .station-option:hover{background:#f2eee7}
 .chart-value-tooltip[hidden] {
   display: none;
 }
+
+
+/* Agranda el área interactiva de cada punto sin alterar su tamaño visible. */
+.chart-wrap svg circle.series-point,
+.chart-wrap svg circle.range-dot {
+  pointer-events: all;
+  stroke: transparent;
+  stroke-width: 18px;
+  cursor: crosshair;
+}
+.chart-wrap svg circle.series-point:focus,
+.chart-wrap svg circle.range-dot:focus {
+  outline: none;
+}
