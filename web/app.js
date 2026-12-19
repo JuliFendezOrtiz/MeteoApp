@@ -229,7 +229,7 @@
       let segment = [], previous = null;
       const flush = () => {
         if (segment.length > 1) svg += `<path class="series-line" d="${segment.map((d, i) => `${i ? 'L' : 'M'}${xMap(d.x).toFixed(2)},${yMap(d.value).toFixed(2)}`).join(' ')}" stroke="${station.color}"/>`;
-        segment.forEach(d => { svg += `<circle class="series-point" cx="${xMap(d.x).toFixed(2)}" cy="${yMap(d.value).toFixed(2)}" r="1.7" fill="${station.color}"><title>${esc(d.label)}</title></circle>`; });
+        segment.forEach(d => { svg += `<circle class="series-point" cx="${xMap(d.x).toFixed(2)}" cy="${yMap(d.value).toFixed(2)}" r="5.1" fill="${station.color}"><title>${esc(d.label)}</title></circle>`; });
         segment = [];
       };
       data.forEach(d => {
@@ -283,7 +283,7 @@
     profiles.forEach(({ station, values }) => {
       let segment = [];
       const flush = () => { if (segment.length > 1) svg += `<path class="series-line" d="${segment.map((d,i)=>`${i?'L':'M'}${xMap(d.x).toFixed(2)},${yMap(d.value).toFixed(2)}`).join(' ')}" stroke="${station.color}"/>`; segment = []; };
-      values.forEach((value, idx) => { if (value == null) { flush(); return; } const d={x:idx,value}; segment.push(d); svg += `<circle class="series-point" cx="${xMap(idx)}" cy="${yMap(value)}" r="2.5" fill="${station.color}"><title>${esc(station.name)} · ${MONTHS[idx]} · ${fmt(value)} °C</title></circle>`; }); flush();
+      values.forEach((value, idx) => { if (value == null) { flush(); return; } const d={x:idx,value}; segment.push(d); svg += `<circle class="series-point" cx="${xMap(idx)}" cy="${yMap(value)}" r="7.5" fill="${station.color}"><title>${esc(station.name)} · ${MONTHS[idx]} · ${fmt(value)} °C</title></circle>`; }); flush();
     });
     svg += '</svg>';
     $('profile-chart').innerHTML = svg;
@@ -305,7 +305,7 @@
     const xMap=v=>margin.left+(v-min)/(max-min||1)*plotW;
     let svg=svgShell(width,height,'Temperaturas extremas absolutas por estación',`Rangos mensuales de ${state.from} a ${state.to}.`);
     const step=niceStep(max-min,6);for(let v=Math.ceil(min/step)*step;v<=max;v+=step){const x=xMap(v);svg+=`<line class="chart-gridline" x1="${x}" y1="${margin.top}" x2="${x}" y2="${height-margin.bottom}"/><text class="chart-tick" x="${x}" y="${height-7}" text-anchor="middle">${fmt(v,0)}</text>`;}
-    groups.forEach((g,i)=>{const y=margin.top+16+i*rowH;svg+=`<text class="chart-tick" x="${margin.left-12}" y="${y+4}" text-anchor="end">${esc(g.station.name)}</text>`;if(g.low&&g.high){svg+=`<line class="range-line" x1="${xMap(g.low.tminAbs)}" y1="${y}" x2="${xMap(g.high.tmaxAbs)}" y2="${y}" stroke="${g.station.color}"/>`;};if(g.low)svg+=`<circle class="range-dot" cx="${xMap(g.low.tminAbs)}" cy="${y}" r="5" fill="#75b9ff"><title>${esc(g.station.name)} · mínima ${fmt(g.low.tminAbs)} °C · ${fmtMonth(g.low.month)}</title></circle>`;if(g.high)svg+=`<circle class="range-dot" cx="${xMap(g.high.tmaxAbs)}" cy="${y}" r="5" fill="#ff986f"><title>${esc(g.station.name)} · máxima ${fmt(g.high.tmaxAbs)} °C · ${fmtMonth(g.high.month)}</title></circle>`;});
+    groups.forEach((g,i)=>{const y=margin.top+16+i*rowH;svg+=`<text class="chart-tick" x="${margin.left-12}" y="${y+4}" text-anchor="end">${esc(g.station.name)}</text>`;if(g.low&&g.high){svg+=`<line class="range-line" x1="${xMap(g.low.tminAbs)}" y1="${y}" x2="${xMap(g.high.tmaxAbs)}" y2="${y}" stroke="${g.station.color}"/>`;};if(g.low)svg+=`<circle class="range-dot" cx="${xMap(g.low.tminAbs)}" cy="${y}" r="15" fill="#75b9ff"><title>${esc(g.station.name)} · mínima ${fmt(g.low.tminAbs)} °C · ${fmtMonth(g.low.month)}</title></circle>`;if(g.high)svg+=`<circle class="range-dot" cx="${xMap(g.high.tmaxAbs)}" cy="${y}" r="15" fill="#ff986f"><title>${esc(g.station.name)} · máxima ${fmt(g.high.tmaxAbs)} °C · ${fmtMonth(g.high.month)}</title></circle>`;});
     svg+='<line class="chart-axis" x1="'+margin.left+'" y1="'+(height-margin.bottom)+'" x2="'+(width-margin.right)+'" y2="'+(height-margin.bottom)+'"/></svg>';
     $('extremes-chart').innerHTML=svg;
   }
