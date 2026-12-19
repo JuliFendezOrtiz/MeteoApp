@@ -59,7 +59,8 @@ Los ficheros conservan su estructura y el histórico anterior.
 Configura el secreto \`AEMET_API_KEY\` en **Settings → Secrets and variables → Actions**
 del repositorio. El workflow utiliza ese secreto; no guardes la clave en el código.
 
-La ejecución programada está configurada a las 08:00 UTC. GitHub Actions utiliza
-cron en UTC y no aplica cambios de horario de verano; por tanto, el disparo será
-a las 09:00 en horario peninsular durante el invierno y a las 10:00 durante el
-verano. También se puede lanzar manualmente desde la pestaña **Actions**.
+La ejecución programada se realiza a las 09:00 de `Europe/Madrid` durante todo
+el año, tanto en horario de invierno como de verano. Para compensar que GitHub
+Actions programa los cron en UTC, el workflow dispone de dos disparadores y deja
+continuar únicamente al que coincide con las 09:00 locales. También se puede
+lanzar manualmente desde la pestaña **Actions**.
