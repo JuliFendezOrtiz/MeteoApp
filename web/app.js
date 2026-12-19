@@ -1,6 +1,61 @@
 (() => {
   'use strict';
 
+
+  const translations = { en: {
+    'Explorar':'Explore','Registros':'Records','Asistente':'Assistant','Solo base local':'Local data only','Qué puedes hacer':'What you can do',
+    'CINCO ESTACIONES · DATOS MENSUALES':'FIVE STATIONS · MONTHLY DATA','El clima,':'Climate,','con perspectiva.':'in perspective.','Explora datos':'Explore data','Estaciones':'Stations','Todas las estaciones':'All stations','Puedes elegir varias para compararlas':'Select multiple stations to compare them','Desde':'From','Hasta':'To','Aplicar filtros':'Apply filters','Restablecer':'Reset',
+    'ponderada por días válidos':'weighted by valid days','Máxima absoluta':'Absolute maximum','Mínima absoluta':'Absolute minimum','Meses en vista':'Months in view','registros mensuales':'monthly records','VISUALIZACIÓN':'VISUALIZATION','Explora los históricos':'Explore the climate records','SERIE MENSUAL':'MONTHLY SERIES','Temperatura media':'Mean temperature','Por mes':'By month','Por año':'By year','Precipitación':'Precipitation','Acumulado por año':'Annual total','CICLO ANUAL':'ANNUAL CYCLE','Temperatura por mes':'Temperature by month',
+    'Suma de los totales mensuales disponibles; no se rellenan meses sin dato.':'Sum of available monthly totals; missing months are not filled.','Media de Tª media diaria por mes calendario en el periodo elegido.':'Mean daily average temperature by calendar month in the selected period.','RÉCORDS DEL PERIODO':'PERIOD RECORDS','Extremos absolutos':'Absolute extremes','Cada extremo se identifica con su mes de registro; la fuente mensual no incluye el día.':'Each extreme is identified by its recorded month; the monthly source does not include the day.',
+    'MES EN LA HISTORIA':'MONTH THROUGH HISTORY','ESTACIÓN DEL AÑO':'SEASON OF THE YEAR','Registros mes a mes':'Month-by-month records','CONSULTA DETALLADA':'DETAILED DATA','Buscar estación o mes…':'Search station or month…','Estación':'Station','Mes':'Month','Tª máx. media':'Mean maximum temp.','Tª mín. media':'Mean minimum temp.','Tª media':'Mean temperature','Máx. absoluta':'Absolute max.','Mín. absoluta':'Absolute min.','Cobertura TM/Tm/Tmed/P':'Coverage TM/Tm/Tmean/P',
+    'PREGUNTA A LOS DATOS':'ASK THE DATA','Asistente local':'Local assistant','CONSULTA SIN CONEXIÓN':'OFFLINE QUERY','Pregunta con tus palabras.':'Ask in your own words.','Tus preguntas se procesan en esta página':'Your questions are processed on this page','Enviar':'Send','Volver arriba ↑':'Back to top ↑',
+    'Selecciona una estación para enfocar su serie':'Select a station to focus on its series','Buscar en los registros':'Search records','Página anterior':'Previous page','Página siguiente':'Next page',
+    'Comparar estaciones:':'Compare stations:','selecciona una o varias en el filtro.':'select one or more in the filter.','Acotar fechas:':'Set a date range:','elige los años de inicio y fin y aplica los filtros.':'choose the start and end years, then apply the filters.','Consultar puntos:':'Inspect chart points:','con periodos de hasta 5 años, pasa el ratón o toca los puntos de las gráficas para ver el mes y su valor.':'for periods of up to 5 years, hover over or tap chart points to see the month and its value.','Explorar métricas:':'Explore metrics:','cambia entre temperaturas, precipitación y vistas mensuales o anuales.':'switch between temperatures, precipitation and monthly or annual views.','Ver ciclos:':'Explore cycles:','elige un mes o una estación del año para comparar su evolución histórica.':'choose a month or season to compare its historical evolution.','Buscar registros:':'Find records:','filtra la tabla por estación o mes y navega por sus páginas.':'filter the table by station or month and browse its pages.','Preguntar al asistente:':'Ask the assistant:','escribe preguntas sobre los datos históricos disponibles.':'ask questions about the available historical data.',
+    'No se ha podido cargar el archivo histórico local.':'The local historical dataset could not be loaded.'
+  }};
+  let currentLanguage = 'es';
+  function applyLanguage(language) {
+    currentLanguage = language;
+    document.documentElement.lang = language;
+    document.querySelectorAll('.language-button').forEach(button => {
+      const active = button.dataset.language === language;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.__spanish) node.__spanish = node.nodeValue;
+      const source = node.__spanish.trim();
+      const translated = translations.en[source];
+      node.nodeValue = language === 'en' && translated ? node.__spanish.replace(source, translated) : node.__spanish;
+    }
+    document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => {
+      ['placeholder','aria-label','title'].forEach(attr => {
+        if (!el.dataset['original'+attr]) el.dataset['original'+attr] = el.getAttribute(attr) || '';
+        const original = el.dataset['original'+attr];
+        el.setAttribute(attr, language === 'en' ? (translations.en[original] || original) : original);
+      });
+    });
+  }
+  document.querySelectorAll('.language-button').forEach(button => button.addEventListener('click', () => applyLanguage(button.dataset.language)));
+  const languageObserver = new MutationObserver(records => {
+    if (currentLanguage !== 'en') return;
+    records.forEach(record => record.addedNodes.forEach(node => {
+      const nodes = [];
+      if (node.nodeType === Node.TEXT_NODE) nodes.push(node);
+      else if (node.nodeType === Node.ELEMENT_NODE) {
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+      }
+      nodes.forEach(textNode => {
+        const original = textNode.nodeValue.trim();
+        if (translations.en[original]) textNode.nodeValue = textNode.nodeValue.replace(original, translations.en[original]);
+      });
+    }));
+  });
+  languageObserver.observe(document.body, { childList: true, subtree: true });
+
   const stations = Array.isArray(window.HISTORICO_DATA) ? window.HISTORICO_DATA : [];
   const MIN_YEAR = Math.min(...stations.flatMap(s => s.rows.map(r => +r.month.slice(0, 4))));
   const MAX_YEAR = Math.max(...stations.flatMap(s => s.rows.map(r => +r.month.slice(0, 4))));
