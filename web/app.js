@@ -367,6 +367,53 @@
     $('page-prev').disabled=state.page===0;$('page-next').disabled=state.page>=pages-1;
   }
 
+  // Tooltip común para todos los puntos de las gráficas: hover con ratón y toque/clic.
+  const chartTooltip = document.createElement('div');
+  chartTooltip.className = 'chart-value-tooltip';
+  chartTooltip.setAttribute('role', 'status');
+  chartTooltip.setAttribute('aria-live', 'polite');
+  chartTooltip.hidden = true;
+  document.body.append(chartTooltip);
+
+  function showChartValue(point, event) {
+    const title = point?.querySelector('title')?.textContent?.trim();
+    if (!title) return;
+    chartTooltip.textContent = title;
+    chartTooltip.hidden = false;
+    const margin = 14;
+    const x = event.clientX || (point.getBoundingClientRect().left + point.getBoundingClientRect().width / 2);
+    const y = event.clientY || (point.getBoundingClientRect().top + point.getBoundingClientRect().height / 2);
+    const box = chartTooltip.getBoundingClientRect();
+    chartTooltip.style.left = `${Math.max(margin, Math.min(x + 12, window.innerWidth - box.width - margin))}px`;
+    chartTooltip.style.top = `${Math.max(margin, Math.min(y - box.height - 12, window.innerHeight - box.height - margin))}px`;
+  }
+
+  document.querySelectorAll('.chart-wrap').forEach(chart => {
+    chart.addEventListener('pointerover', event => {
+      const point = event.target.closest('circle');
+      if (point && chart.contains(point)) showChartValue(point, event);
+    });
+    chart.addEventListener('pointermove', event => {
+      const point = event.target.closest('circle');
+      if (point && chart.contains(point) && !chartTooltip.hidden) showChartValue(point, event);
+    });
+    chart.addEventListener('click', event => {
+      const point = event.target.closest('circle');
+      if (point && chart.contains(point)) {
+        event.preventDefault();
+        showChartValue(point, event);
+      } else {
+        chartTooltip.hidden = true;
+      }
+    });
+    chart.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse') chartTooltip.hidden = true;
+    });
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.chart-wrap')) chartTooltip.hidden = true;
+  });
+
   function renderAll() {
     const rows=selectedRows();
     updateSummary();renderTrend(rows);renderRain(rows);renderProfile(rows);renderExtremes(rows);renderMonthEvolution();renderSeasonEvolution();renderTable(rows);
