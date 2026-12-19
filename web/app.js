@@ -68,6 +68,26 @@
       stationPickerToggle.setAttribute('aria-expanded', 'false');
     }
   });
+
+  const infoToggle = $('info-toggle');
+  const infoPanel = $('info-panel');
+  infoToggle.addEventListener('click', () => {
+    const open = infoToggle.getAttribute('aria-expanded') === 'true';
+    infoToggle.setAttribute('aria-expanded', String(!open));
+    infoPanel.hidden = open;
+  });
+  $('info-close').addEventListener('click', () => {
+    infoPanel.hidden = true;
+    infoToggle.setAttribute('aria-expanded', 'false');
+    infoToggle.focus();
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.topbar-actions')) {
+      infoPanel.hidden = true;
+      infoToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
   yearFrom.min = String(MIN_YEAR); yearFrom.max = String(MAX_YEAR); yearFrom.value = String(MIN_YEAR);
   yearTo.min = String(MIN_YEAR); yearTo.max = String(MAX_YEAR); yearTo.value = String(MAX_YEAR);
 
@@ -376,6 +396,7 @@
   document.body.append(chartTooltip);
 
   function showChartValue(point, event) {
+    if ((state.to - state.from + 1) > 5) { chartTooltip.hidden = true; return; }
     const title = point?.querySelector('title')?.textContent?.trim();
     if (!title) return;
     chartTooltip.textContent = title;
@@ -386,6 +407,12 @@
     const box = chartTooltip.getBoundingClientRect();
     chartTooltip.style.left = `${Math.max(margin, Math.min(x + 12, window.innerWidth - box.width - margin))}px`;
     chartTooltip.style.top = `${Math.max(margin, Math.min(y - box.height - 12, window.innerHeight - box.height - margin))}px`;
+  }
+
+  function updateChartPointInteraction() {
+    const enabled = (state.to - state.from + 1) <= 5;
+    document.querySelectorAll('.chart-wrap').forEach(chart => chart.classList.toggle('chart-points-enabled', enabled));
+    if (!enabled) chartTooltip.hidden = true;
   }
 
   document.querySelectorAll('.chart-wrap').forEach(chart => {
@@ -416,7 +443,7 @@
 
   function renderAll() {
     const rows=selectedRows();
-    updateSummary();renderTrend(rows);renderRain(rows);renderProfile(rows);renderExtremes(rows);renderMonthEvolution();renderSeasonEvolution();renderTable(rows);
+    updateSummary();renderTrend(rows);renderRain(rows);renderProfile(rows);renderExtremes(rows);renderMonthEvolution();renderSeasonEvolution();renderTable(rows);updateChartPointInteraction();
   }
 
   $('apply-filters').addEventListener('click',()=>{
