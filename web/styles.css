@@ -151,8 +151,6 @@ body.light-theme .station-option:hover{background:#f2eee7}
 
 
 /* Puntos de gráfica: tamaño visible x3 y activación solo en periodos cortos. */
-.chart-wrap svg circle.series-point { r: 5.1; }
-.chart-wrap svg circle.range-dot { r: 15; }
 .chart-wrap svg circle.series-point,
 .chart-wrap svg circle.range-dot { cursor: default; }
 .chart-wrap.chart-points-enabled svg circle.series-point,
