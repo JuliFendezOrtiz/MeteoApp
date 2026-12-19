@@ -96,3 +96,18 @@ body.light-theme .station-option:hover{background:#f2eee7}
 .station-options[hidden]{display:none}
 .station-option{user-select:none}
 @media(max-width:1000px){.station-picker-toggle{min-width:0}}
+
+
+/* El desplegable debe ser claro independientemente del tema del body. */
+.station-options {
+  background: #fffefa;
+  color: #25231f;
+  border-color: #d8d1c7;
+  box-shadow: 0 16px 35px rgba(35, 30, 20, .14);
+}
+.station-option {
+  color: #25231f;
+}
+.station-option:hover {
+  background: #f2eee7;
+}
