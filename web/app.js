@@ -20,10 +20,12 @@
     tminAbs: { label: 'Temperatura mínima absoluta', field: 'tminAbs', unit: '°C' },
     precip: { label: 'Precipitación mensual', field: 'precip', unit: 'mm' }
   };
-  const state = { station: 'all', from: MIN_YEAR, to: MAX_YEAR, metric: 'tmean', aggregation: 'month', page: 0, query: '' };
+  const state = { station: stations.map(s => s.id), from: MIN_YEAR, to: MAX_YEAR, metric: 'tmean', aggregation: 'month', page: 0, query: '' };
   const pageSize = 20;
   const $ = id => document.getElementById(id);
   const stationFilter = $('station-filter');
+  const stationOptions = $('station-options');
+  const stationPickerSummary = $('station-picker-summary');
   const yearFrom = $('year-from');
   const yearTo = $('year-to');
   const metricFilter = $('metric-filter');
@@ -38,10 +40,19 @@
   }
 
   stations.forEach(station => {
-    const option = document.createElement('option');
-    option.value = station.id;
-    option.textContent = station.name;
-    stationFilter.append(option);
+    const label = document.createElement('label');
+    label.className = 'station-option';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = station.id;
+    checkbox.checked = true;
+    const dot = document.createElement('span');
+    dot.className = 'station-option-dot';
+    dot.style.backgroundColor = station.color;
+    const name = document.createElement('span');
+    name.textContent = station.name;
+    label.append(checkbox, dot, name);
+    stationOptions.append(label);
   });
   yearFrom.min = String(MIN_YEAR); yearFrom.max = String(MAX_YEAR); yearFrom.value = String(MIN_YEAR);
   yearTo.min = String(MIN_YEAR); yearTo.max = String(MAX_YEAR); yearTo.value = String(MAX_YEAR);
@@ -49,7 +60,15 @@
   const fmt = (n, digits = 1) => n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toLocaleString('es-ES', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const yearOf = row => Number(row.month.slice(0, 4));
   const monthOf = row => Number(row.month.slice(5, 7));
-  const stationList = (selection = state.station) => selection === 'all' ? stations : stations.filter(s => s.id === selection);
+  const stationList = (selection = state.station) => {
+    const ids = Array.isArray(selection) ? selection : selection === 'all' ? stations.map(s => s.id) : [selection];
+    return stations.filter(s => ids.includes(s.id));
+  };
+  const selectedStationIdsFromControl = () => Array.from(stationOptions.querySelectorAll('input:checked')).map(input => input.value);
+  function updateStationPickerSummary(ids) {
+    const selected = stationList(ids);
+    stationPickerSummary.textContent = selected.length === stations.length ? 'Todas las estaciones' : selected.length === 1 ? selected[0].name : `${selected.length} estaciones seleccionadas`;
+  }
   const rowsFor = (selection = state.station, from = state.from, to = state.to) => stationList(selection).flatMap(station => station.rows.filter(row => yearOf(row) >= from && yearOf(row) <= to).map(row => ({ ...row, stationId: station.id, station: station.name, color: station.color }))).sort((a, b) => a.month.localeCompare(b.month) || a.station.localeCompare(b.station));
   const valuesFor = (rows, field) => rows.filter(row => row[field] != null && Number.isFinite(row[field]));
   const weightedAverage = (rows, field, coverageIndex) => {
@@ -82,7 +101,10 @@
     $('stat-min-meta').textContent = low ? `${low.station} · ${fmtMonth(low.month)}` : 'sin datos';
     $('stat-count').textContent = rows.length.toLocaleString('es-ES');
     $('stat-count-meta').textContent = `${selectedStations().length} ${selectedStations().length === 1 ? 'estación' : 'estaciones'} · meses en el filtro`;
-    $('filter-summary').textContent = `${state.station === 'all' ? 'Todas las estaciones' : stationById(state.station)?.name} · ${state.from}–${state.to}`;
+    const names = selectedStations().map(station => station.name);
+    const stationSummary = names.length === stations.length ? 'Todas las estaciones' : names.length ? names.join(', ') : 'Ninguna estación';
+    $('filter-summary').textContent = `${stationSummary} · ${state.from}–${state.to}`;
+    updateStationPickerSummary(state.station);
   }
 
   function svgShell(width, height, title, description) {
@@ -340,9 +362,15 @@
     let from=Number(yearFrom.value),to=Number(yearTo.value);
     from=Math.max(MIN_YEAR,Math.min(MAX_YEAR,Number.isFinite(from)?from:MIN_YEAR));to=Math.max(MIN_YEAR,Math.min(MAX_YEAR,Number.isFinite(to)?to:MAX_YEAR));
     if(from>to){[from,to]=[to,from];}
-    state.from=from;state.to=to;state.station=stationFilter.value;state.page=0;yearFrom.value=String(from);yearTo.value=String(to);renderAll();
+    const selectedIds = selectedStationIdsFromControl();
+    if (!selectedIds.length) {
+      stationPickerSummary.textContent = 'Selecciona al menos una estación';
+      stationFilter.open = true;
+      return;
+    }
+    state.from=from;state.to=to;state.station=selectedIds;state.page=0;yearFrom.value=String(from);yearTo.value=String(to);stationFilter.open=false;renderAll();
   });
-  $('reset-filters').addEventListener('click',()=>{state.station='all';state.from=MIN_YEAR;state.to=MAX_YEAR;state.metric='tmean';state.aggregation='month';state.query='';state.page=0;stationFilter.value='all';yearFrom.value=String(MIN_YEAR);yearTo.value=String(MAX_YEAR);metricFilter.value='tmean';aggregationFilter.value='month';$('table-search').value='';renderAll();});
+  $('reset-filters').addEventListener('click',()=>{state.station=stations.map(s=>s.id);state.from=MIN_YEAR;state.to=MAX_YEAR;state.metric='tmean';state.aggregation='month';state.query='';state.page=0;stationOptions.querySelectorAll('input').forEach(input=>{input.checked=true;});stationFilter.open=false;yearFrom.value=String(MIN_YEAR);yearTo.value=String(MAX_YEAR);metricFilter.value='tmean';aggregationFilter.value='month';$('table-search').value='';renderAll();});
   metricFilter.addEventListener('change',()=>{state.metric=metricFilter.value;renderTrend(selectedRows());});
   aggregationFilter.addEventListener('change',()=>{state.aggregation=aggregationFilter.value;renderTrend(selectedRows());});
   monthEvolutionFilter.addEventListener('change',renderMonthEvolution);

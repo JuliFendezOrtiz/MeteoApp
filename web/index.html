@@ -41,7 +41,7 @@
 
       <section class="filter-bar" aria-label="Filtros del histórico">
         <div class="filter-heading"><span class="filter-icon" aria-hidden="true">⌕</span><div><strong>Explorar datos</strong><small id="filter-summary">Todas las estaciones · 1975–2026</small></div></div>
-        <label class="filter-field"><span>Estación</span><select id="station-filter"><option value="all">Todas las estaciones</option></select></label>
+        <div class="filter-field station-multifilter"><span>Estaciones</span><details id="station-filter" class="station-picker"><summary id="station-picker-summary">Todas las estaciones</summary><div id="station-options" class="station-options" aria-label="Seleccionar estaciones"></div></details><small class="filter-hint">Puedes elegir varias para compararlas</small></div>
         <label class="filter-field year-field"><span>Desde</span><input id="year-from" type="number" min="1975" max="2026" value="1975" inputmode="numeric"></label>
         <label class="filter-field year-field"><span>Hasta</span><input id="year-to" type="number" min="1975" max="2026" value="2026" inputmode="numeric"></label>
         <button id="apply-filters" class="button button-primary" type="button">Aplicar filtros <span aria-hidden="true">↗</span></button>
