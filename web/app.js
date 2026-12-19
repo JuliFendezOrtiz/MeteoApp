@@ -23,7 +23,7 @@
   const state = { station: stations.map(s => s.id), from: MIN_YEAR, to: MAX_YEAR, metric: 'tmean', aggregation: 'month', page: 0, query: '' };
   const pageSize = 20;
   const $ = id => document.getElementById(id);
-  const stationFilter = $('station-filter');
+  const stationPickerToggle = $('station-picker-toggle');
   const stationOptions = $('station-options');
   const stationPickerSummary = $('station-picker-summary');
   const yearFrom = $('year-from');
@@ -53,6 +53,20 @@
     name.textContent = station.name;
     label.append(checkbox, dot, name);
     stationOptions.append(label);
+  });
+  stationPickerToggle.addEventListener('click', () => {
+    const open = stationPickerToggle.getAttribute('aria-expanded') === 'true';
+    stationPickerToggle.setAttribute('aria-expanded', String(!open));
+    stationOptions.hidden = open;
+  });
+  stationOptions.addEventListener('change', event => {
+    if (event.target.matches('input[type="checkbox"]')) updateStationPickerSummary(selectedStationIdsFromControl());
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.station-multifilter')) {
+      stationOptions.hidden = true;
+      stationPickerToggle.setAttribute('aria-expanded', 'false');
+    }
   });
   yearFrom.min = String(MIN_YEAR); yearFrom.max = String(MAX_YEAR); yearFrom.value = String(MIN_YEAR);
   yearTo.min = String(MIN_YEAR); yearTo.max = String(MAX_YEAR); yearTo.value = String(MAX_YEAR);
@@ -365,12 +379,13 @@
     const selectedIds = selectedStationIdsFromControl();
     if (!selectedIds.length) {
       stationPickerSummary.textContent = 'Selecciona al menos una estación';
-      stationFilter.open = true;
+      stationOptions.hidden = false;
+      stationPickerToggle.setAttribute('aria-expanded', 'true');
       return;
     }
-    state.from=from;state.to=to;state.station=selectedIds;state.page=0;yearFrom.value=String(from);yearTo.value=String(to);stationFilter.open=false;renderAll();
+    state.from=from;state.to=to;state.station=selectedIds;state.page=0;yearFrom.value=String(from);yearTo.value=String(to);stationOptions.hidden=true;stationPickerToggle.setAttribute('aria-expanded','false');renderAll();
   });
-  $('reset-filters').addEventListener('click',()=>{state.station=stations.map(s=>s.id);state.from=MIN_YEAR;state.to=MAX_YEAR;state.metric='tmean';state.aggregation='month';state.query='';state.page=0;stationOptions.querySelectorAll('input').forEach(input=>{input.checked=true;});stationFilter.open=false;yearFrom.value=String(MIN_YEAR);yearTo.value=String(MAX_YEAR);metricFilter.value='tmean';aggregationFilter.value='month';$('table-search').value='';renderAll();});
+  $('reset-filters').addEventListener('click',()=>{state.station=stations.map(s=>s.id);state.from=MIN_YEAR;state.to=MAX_YEAR;state.metric='tmean';state.aggregation='month';state.query='';state.page=0;stationOptions.querySelectorAll('input').forEach(input=>{input.checked=true;});stationOptions.hidden=true;stationPickerToggle.setAttribute('aria-expanded','false');yearFrom.value=String(MIN_YEAR);yearTo.value=String(MAX_YEAR);metricFilter.value='tmean';aggregationFilter.value='month';$('table-search').value='';renderAll();});
   metricFilter.addEventListener('change',()=>{state.metric=metricFilter.value;renderTrend(selectedRows());});
   aggregationFilter.addEventListener('change',()=>{state.aggregation=aggregationFilter.value;renderTrend(selectedRows());});
   monthEvolutionFilter.addEventListener('change',renderMonthEvolution);
