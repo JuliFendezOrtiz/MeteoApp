@@ -62,14 +62,9 @@ def request_json(url: str, *, params: dict[str, str] | None = None) -> Any:
     raise AssertionError("Bucle de reintentos finalizado inesperadamente")
 
 
-def fetch_month(station_id: str, month_start: date) -> list[dict[str, Any]] | None:
-    month_end = date(
-        month_start.year,
-        month_start.month,
-        calendar.monthrange(month_start.year, month_start.month)[1],
-    )
-    start = datetime.combine(month_start, datetime.min.time(), tzinfo=timezone.utc)
-    end = datetime.combine(month_end, datetime.min.time(), tzinfo=timezone.utc)
+def fetch_period(station_id: str, period_start: date, period_end: date) -> list[dict[str, Any]] | None:
+    start = datetime.combine(period_start, datetime.min.time(), tzinfo=timezone.utc)
+    end = datetime.combine(period_end, datetime.min.time(), tzinfo=timezone.utc)
     url = (
         f"{BASE_URL}/fechaini/{start:%Y-%m-%dT%H:%M:%SUTC}"
         f"/fechafin/{end:%Y-%m-%dT%H:%M:%SUTC}/estacion/{station_id}"
@@ -165,10 +160,13 @@ def update_markdown(path: Path, month_key: str, row: str) -> bool:
     return True
 
 
-def previous_month(today: date) -> date:
-    """Return the first day of the last fully elapsed calendar month."""
-    first_of_this_month = today.replace(day=1)
-    return (first_of_this_month - timedelta(days=1)).replace(day=1)
+def update_period(today: date) -> tuple[date, date]:
+    """Return the current month through yesterday, or the previous month on day one."""
+    period_end = today - timedelta(days=1)
+    if period_end.month == today.month:
+        return today.replace(day=1), period_end
+    previous_month_end = period_end
+    return previous_month_end.replace(day=1), previous_month_end
 
 
 def main() -> int:
@@ -176,9 +174,12 @@ def main() -> int:
         print("ERROR: falta la variable de entorno AEMET_API_KEY.", file=sys.stderr)
         return 2
 
-    # AEMET climatological daily values can be published with a delay.
-    # Updating the previous full month avoids committing an incomplete current day.
-    target_month = previous_month(date.today())
+    # Use the Spain local date, never the incomplete current day. The latest
+    # published observations are not guaranteed to be available immediately.
+    from zoneinfo import ZoneInfo
+
+    local_today = datetime.now(ZoneInfo("Europe/Madrid")).date()
+    target_month, period_end = update_period(local_today)
     month_key = target_month.strftime("%Y-%m")
     changed_files: list[str] = []
 
@@ -187,17 +188,23 @@ def main() -> int:
         if not markdown_path.is_file():
             raise FileNotFoundError(f"No existe el Markdown esperado: {markdown_path}")
 
-        records = fetch_month(station_id, target_month)
+        records = fetch_period(station_id, target_month, period_end)
         if records is None:
-            print(f"{station_name} ({station_id}): AEMET todavía no publica {month_key}; se conserva el fichero.")
+            print(
+                f"{station_name} ({station_id}): AEMET todavía no publica datos para "
+                f"{month_key} hasta {period_end:%Y-%m-%d}; se conserva el fichero."
+            )
             continue
 
         row = build_row(target_month, records)
         if update_markdown(markdown_path, month_key, row):
             changed_files.append(str(markdown_path.relative_to(ROOT)))
-            print(f"{station_name} ({station_id}): {month_key} actualizado con {len(records)} registros.")
+            print(
+                f"{station_name} ({station_id}): {month_key} actualizado hasta "
+                f"{period_end:%Y-%m-%d}, con {len(records)} registros."
+            )
         else:
-            print(f"{station_name} ({station_id}): {month_key} ya estaba actualizado.")
+            print(f"{station_name} ({station_id}): {month_key} ya estaba actualizado hasta {period_end:%Y-%m-%d}.")
 
     print(f"Proceso finalizado. Ficheros modificados: {len(changed_files)}.")
     for filename in changed_files:
