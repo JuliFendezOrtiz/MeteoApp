@@ -48,3 +48,18 @@ En algunos hosts la expansión de `${PLUGIN_ROOT}` depende de que el complemento
 La comparación solicita al endpoint de valores climatológicos diarios cada intervalo anual. La referencia resume datos disponibles para las mismas fechas de calendario; los años sin registros pueden no estar disponibles. No se etiqueta como normal oficial AEMET. El inventario usado es el de estaciones climatológicas y puede no coincidir exactamente con todas las estaciones de observación convencional.
 
 Los datos y disponibilidad dependen de AEMET, de la estación y de la validez de la clave. Consulta la documentación oficial en [OpenData AEMET](https://opendata.aemet.es/dist/index.html).
+
+## Actualización automática de históricos
+
+El workflow \`.github/workflows/update-weather-markdown.yml\` ejecuta diariamente el
+script \`scripts/update_weather_markdown.py\` y actualiza el resumen del último mes
+completo disponible para las cinco estaciones AEMET incluidas en \`históricos/\`.
+Los ficheros conservan su estructura y el histórico anterior.
+
+Configura el secreto \`AEMET_API_KEY\` en **Settings → Secrets and variables → Actions**
+del repositorio. El workflow utiliza ese secreto; no guardes la clave en el código.
+
+La ejecución programada está configurada a las 08:00 UTC. GitHub Actions utiliza
+cron en UTC y no aplica cambios de horario de verano; por tanto, el disparo será
+a las 09:00 en horario peninsular durante el invierno y a las 10:00 durante el
+verano. También se puede lanzar manualmente desde la pestaña **Actions**.
