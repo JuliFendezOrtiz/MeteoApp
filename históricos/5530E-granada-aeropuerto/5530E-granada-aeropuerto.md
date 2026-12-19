@@ -1,4 +1,4 @@
-﻿# Histórico meteorológico — Granada Aeropuerto (AEMET 5530E)
+# Histórico meteorológico — Granada Aeropuerto (AEMET 5530E)
 
 - Estación: Granada Aeropuerto (indicativo AEMET `5530E`).
 - Fuente: [AEMET OpenData — valores climatológicos diarios](https://opendata.aemet.es/dist/).
@@ -10,6 +10,7 @@
 
 | Mes | Días del mes | Días válidos TM/Tm/Tmed/P | Tª máxima media (°C) | Tª mínima media (°C) | Tª media (°C) | Tª máxima absoluta (°C) | Tª mínima absoluta (°C) | Precipitación (mm) | Trazas `Ip` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12 | 31 | 15/15/15/15 | 16.8 | -1.0 | 7.9 | 19.0 | -2.4 | 36.4 | 0 |
 | 2026-11 | 30 | 30/30/30/30 | 19.4 | 5.2 | 12.3 | 25.1 | -2.9 | 22.5 | 0 |
 | 2026-10 | 31 | 31/31/31/31 | 26.4 | 10.0 | 18.2 | 31.5 | 3.8 | 20.9 | 0 |
 | 2026-09 | 30 | 30/30/30/30 | 34.8 | 15.6 | 25.2 | 42.0 | 11.8 | 8.7 | 0 |

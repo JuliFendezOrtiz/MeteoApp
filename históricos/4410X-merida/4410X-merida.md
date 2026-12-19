@@ -1,4 +1,4 @@
-﻿# Histórico meteorológico — Mérida (AEMET 4410X)
+# Histórico meteorológico — Mérida (AEMET 4410X)
 
 - Estación: Mérida (indicativo AEMET `4410X`).
 - Fuente: [AEMET OpenData — valores climatológicos diarios](https://opendata.aemet.es/dist/).
@@ -10,6 +10,7 @@
 
 | Mes | Días del mes | Días válidos TM/Tm/Tmed/P | Tª máxima media (°C) | Tª mínima media (°C) | Tª media (°C) | Tª máxima absoluta (°C) | Tª mínima absoluta (°C) | Precipitación (mm) | Trazas `Ip` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12 | 31 | 15/15/15/14 | 14.6 | 3.0 | 8.8 | 17.8 | -0.1 | 0.1 | 0 |
 | 2026-11 | 30 | 30/30/30/30 | 19.2 | 10.0 | 14.6 | 25.8 | 4.1 | 91.7 | 0 |
 | 2026-10 | 31 | 31/31/31/31 | 26.0 | 12.2 | 19.1 | 31.7 | 6.4 | 27.7 | 0 |
 | 2026-09 | 30 | 30/30/30/30 | 35.1 | 17.7 | 26.4 | 42.0 | 13.1 | 10.3 | 0 |

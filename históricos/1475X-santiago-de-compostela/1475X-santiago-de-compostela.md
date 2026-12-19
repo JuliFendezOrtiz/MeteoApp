@@ -1,4 +1,4 @@
-﻿# Histórico meteorológico — Santiago de Compostela (AEMET 1475X)
+# Histórico meteorológico — Santiago de Compostela (AEMET 1475X)
 
 - Estación: Santiago de Compostela (indicativo AEMET `1475X`, 240 m).
 - Fuente: [AEMET OpenData — valores climatológicos diarios](https://opendata.aemet.es/dist/).
@@ -10,6 +10,7 @@
 
 | Mes | Días del mes | Días válidos TM/Tm/Tmed/P | Tª máxima media (°C) | Tª mínima media (°C) | Tª media (°C) | Tª máxima absoluta (°C) | Tª mínima absoluta (°C) | Precipitación (mm) | Trazas `Ip` |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12 | 31 | 14/14/14/14 | 15.5 | 5.8 | 10.7 | 17.6 | 1.8 | 0.1 | 0 |
 | 2026-11 | 30 | 29/29/29/30 | 16.1 | 10.1 | 13.1 | 21.4 | 2.5 | 416.0 | 0 |
 | 2026-10 | 31 | 29/29/29/31 | 20.9 | 11.9 | 16.4 | 28.5 | 5.4 | 38.1 | 0 |
 | 2026-09 | 30 | 30/30/30/30 | 27.8 | 14.9 | 21.3 | 37.0 | 11.6 | 50.0 | 0 |

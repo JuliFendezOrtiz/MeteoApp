@@ -1,4 +1,4 @@
-﻿# Histórico meteorológico — Murcia (AEMET 7178I)
+# Histórico meteorológico — Murcia (AEMET 7178I)
 
 - Estación: Murcia (indicativo AEMET `7178I`, 62 m).
 - Fuente: [AEMET OpenData — valores climatológicos diarios](https://opendata.aemet.es/dist/).
@@ -10,6 +10,7 @@
 
 | Mes | Días del mes | Días válidos TM/Tm/Tmed/P | Tª máxima media (°C) | Tª mínima media (°C) | Tª media (°C) | Tª máxima absoluta (°C) | Tª mínima absoluta (°C) | Precipitación (mm) | Trazas `Ip` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12 | 31 | 15/15/15/15 | 19.1 | 7.2 | 13.1 | 21.9 | 3.8 | 16.8 | 0 |
 | 2026-11 | 30 | 30/30/30/29 | 23.3 | 10.9 | 17.1 | 32.2 | 3.7 | 4.8 | 1 |
 | 2026-10 | 31 | 31/31/31/30 | 27.3 | 16.2 | 21.8 | 31.5 | 11.1 | 33.6 | 1 |
 | 2026-09 | 30 | 30/30/30/29 | 33.1 | 20.4 | 26.8 | 39.6 | 16.8 | 26.2 | 1 |

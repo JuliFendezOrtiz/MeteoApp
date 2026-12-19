@@ -1,4 +1,4 @@
-﻿# Histórico meteorológico — Madrid/Barajas (AEMET 3129)
+# Histórico meteorológico — Madrid/Barajas (AEMET 3129)
 
 - Estación: Madrid Aeropuerto / Madrid-Barajas (indicativo AEMET `3129`, 609 m).
 - Fuente: [AEMET OpenData — valores climatológicos diarios](https://opendata.aemet.es/dist/).
@@ -10,6 +10,7 @@
 
 | Mes | Días del mes | Días válidos TM/Tm/Tmed/P | Tª máxima media (°C) | Tª mínima media (°C) | Tª media (°C) | Tª máxima absoluta (°C) | Tª mínima absoluta (°C) | Precipitación (mm) | Trazas `Ip` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12 | 31 | 15/15/15/11 | 13.1 | -0.1 | 6.5 | 15.9 | -1.9 | 0.5 | 3 |
 | 2026-11 | 30 | 30/30/30/28 | 15.4 | 6.3 | 10.8 | 21.9 | -0.6 | 98.5 | 2 |
 | 2026-10 | 31 | 31/31/31/31 | 23.2 | 9.9 | 16.5 | 29.7 | 3.4 | 80.0 | 0 |
 | 2026-09 | 30 | 30/30/30/30 | 33.0 | 15.4 | 24.2 | 39.0 | 9.9 | 2.9 | 0 |
