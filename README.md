@@ -51,12 +51,13 @@ Los datos y disponibilidad dependen de AEMET, de la estación y de la validez de
 
 ## Actualización automática de históricos
 
-El workflow \`.github/workflows/update-weather-markdown.yml\` ejecuta diariamente el
-script \`scripts/update_weather_markdown.py\` y actualiza el resumen del último mes
-completo disponible para las cinco estaciones AEMET incluidas en \`históricos/\`.
+El workflow `.github/workflows/update-weather-markdown.yml` ejecuta diariamente el
+script `scripts/update_weather_markdown.py` y actualiza el resumen del mes en curso
+para las cinco estaciones AEMET incluidas en `históricos/`, con datos publicados
+hasta el día anterior. El primer día de cada mes se actualiza el mes anterior.
 Los ficheros conservan su estructura y el histórico anterior.
 
-Configura el secreto \`AEMET_API_KEY\` en **Settings → Secrets and variables → Actions**
+Configura el secreto `AEMET_API_KEY` en **Settings → Secrets and variables → Actions**
 del repositorio. El workflow utiliza ese secreto; no guardes la clave en el código.
 
 La ejecución programada se realiza a las 09:00 de `Europe/Madrid` durante todo
