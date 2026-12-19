@@ -2,10 +2,11 @@
 
 - Estación: Santiago de Compostela (indicativo AEMET `1475X`, 240 m).
 - Fuente: [AEMET OpenData — valores climatológicos diarios](https://opendata.aemet.es/dist/).
-- Periodo previsto: enero de 1975–noviembre de 2026, en orden descendente.
+- Periodo: enero de 1975 en adelante, en orden descendente.
 - Método: una consulta AEMET por mes. Las temperaturas medias son medias aritméticas de los valores diarios disponibles; las temperaturas absolutas son el mayor valor diario de máxima y el menor valor diario de mínima de cada mes. La precipitación es la suma mensual de los valores diarios numéricos. `Ip` (precipitación inapreciable) se informa aparte y no se suma como milímetros.
 - Cobertura: `TM/Tm/Tmed/P` indica el número de valores diarios disponibles para temperatura máxima, mínima, media y precipitación, respectivamente; se muestra junto a los días naturales del mes.
 - Los meses sin datos se conservarán como tales; no se interpolan ni se rellenan.
+- Actualización: la fila del mes en curso se recalcula a diario con los datos publicados por AEMET hasta el día anterior; los contadores indican la cobertura disponible.
 
 | Mes | Días del mes | Días válidos TM/Tm/Tmed/P | Tª máxima media (°C) | Tª mínima media (°C) | Tª media (°C) | Tª máxima absoluta (°C) | Tª mínima absoluta (°C) | Precipitación (mm) | Trazas `Ip` |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

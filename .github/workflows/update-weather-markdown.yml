@@ -1,0 +1,68 @@
+name: Actualizar históricos meteorológicos
+
+on:
+  schedule:
+    # GitHub Actions programa en UTC. Se usan dos disparadores y se filtra
+    # para continuar solo a las 09:00 de Europe/Madrid durante todo el año.
+    - cron: "0 7 * * *"
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-historicos-meteorologicos
+  cancel-in-progress: false
+
+jobs:
+  update-weather-markdown:
+    name: Actualizar Markdown de AEMET
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Comprobar hora local
+        id: local-time
+        run: |
+          RUN_UPDATE="$(python -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(str(datetime.now(ZoneInfo("Europe/Madrid")).hour == 9).lower())')"
+          echo "run=$RUN_UPDATE" >> "$GITHUB_OUTPUT"
+          echo "Ejecución autorizada a las 09:00 Europe/Madrid: $RUN_UPDATE"
+
+      - name: Instalar dependencias
+        if: steps.local-time.outputs.run == 'true' || github.event_name == 'workflow_dispatch'
+        run: python -m pip install --requirement requirements.txt
+
+      - name: Validar sintaxis del script
+        if: steps.local-time.outputs.run == 'true' || github.event_name == 'workflow_dispatch'
+        run: python -m py_compile scripts/update_weather_markdown.py
+
+      - name: Actualizar datos meteorológicos
+        if: steps.local-time.outputs.run == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY }}
+        run: python scripts/update_weather_markdown.py
+
+      - name: Guardar cambios en Git
+        if: steps.local-time.outputs.run == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          if [[ -z "$(git status --porcelain -- 'históricos/**/*.md')" ]]; then
+            echo "No hay cambios meteorológicos que guardar."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'históricos/**/*.md'
+          git commit -m "chore(meteo): actualizar históricos AEMET"
+          git push origin HEAD:main
