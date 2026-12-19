@@ -172,3 +172,12 @@ body.light-theme .station-option:hover{background:#f2eee7}
 .info-panel ul { margin:0; padding-left:19px; display:grid; gap:8px; color:var(--muted); font-size:11px; line-height:1.5; }
 .info-panel li strong { color:var(--text); }
 @media(max-width:760px) { .topbar-actions { margin-left:auto; } .info-panel { right:0; } }
+
+
+/* Language selector */
+.topbar-actions { gap: 9px; }
+.language-switch { display:flex; align-items:center; gap:3px; padding:3px; border:1px solid var(--line); border-radius:999px; background:var(--panel); }
+.language-button { min-width:31px; padding:4px 7px; border:0; border-radius:999px; background:transparent; color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.04em; }
+.language-button.is-active { background:var(--mint); color:#09201e; }
+.language-button:focus-visible { outline:2px solid var(--mint); outline-offset:2px; }
+@media(max-width:760px) { .topbar-actions { gap:6px; } .language-button { min-width:27px; padding:4px 5px; } }
