@@ -148,3 +148,27 @@ body.light-theme .station-option:hover{background:#f2eee7}
 .chart-wrap svg circle.range-dot:focus {
   outline: none;
 }
+
+
+/* Puntos de gráfica: tamaño visible x3 y activación solo en periodos cortos. */
+.chart-wrap svg circle.series-point,
+.chart-wrap svg circle.range-dot { cursor: default; }
+.chart-wrap.chart-points-enabled svg circle.series-point,
+.chart-wrap.chart-points-enabled svg circle.range-dot { cursor: crosshair; }
+.chart-wrap:not(.chart-points-enabled) svg circle.series-point,
+.chart-wrap:not(.chart-points-enabled) svg circle.range-dot { pointer-events: none; }
+.chart-wrap.chart-points-enabled svg circle.series-point,
+.chart-wrap.chart-points-enabled svg circle.range-dot { pointer-events: all; }
+
+/* Botón y panel de ayuda en la esquina superior derecha. */
+.topbar-actions { position:relative; display:flex; align-items:center; gap:10px; }
+.info-toggle { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; background:var(--panel); color:var(--muted); cursor:pointer; }
+.info-toggle:hover,.info-toggle[aria-expanded=true] { color:var(--mint); border-color:var(--mint); }
+.info-toggle svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.info-panel { position:absolute; z-index:50; top:calc(100% + 12px); right:0; width:min(390px,calc(100vw - 30px)); padding:17px 18px; border:1px solid var(--line); border-radius:13px; background:var(--panel); color:var(--text); box-shadow:0 16px 42px rgba(35,30,20,.16); }
+.info-panel[hidden] { display:none; }
+.info-panel-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:9px; font-size:14px; }
+.info-panel-heading button { border:0; background:transparent; color:var(--muted); font-size:22px; cursor:pointer; }
+.info-panel ul { margin:0; padding-left:19px; display:grid; gap:8px; color:var(--muted); font-size:11px; line-height:1.5; }
+.info-panel li strong { color:var(--text); }
+@media(max-width:760px) { .topbar-actions { margin-left:auto; } .info-panel { right:0; } }
